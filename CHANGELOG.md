@@ -1,4 +1,11 @@
 # eBay API Changelog
+### [10.0.4](https://github.com/hendt/ebay-api/compare/v10.0.3...v10.0.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** resolve open Dependabot security alerts ([92d9fd7](https://github.com/hendt/ebay-api/commit/92d9fd742616c7b2de07f8eeebc95d774fd67428))
+
 ### [10.0.3](https://github.com/hendt/ebay-api/compare/v10.0.2...v10.0.3) (2026-10-30)
 
 ### [10.0.2](https://github.com/hendt/ebay-api/compare/v10.0.1...v10.0.2) (2026-10-14)
