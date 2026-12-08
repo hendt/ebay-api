@@ -104,7 +104,7 @@
     "@types/qs": "^6.15.1",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "form-data": "^4.0.6",
     "openapi-typescript": "7.13.0",
