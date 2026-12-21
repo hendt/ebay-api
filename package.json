@@ -110,7 +110,7 @@
     "form-data": "^4.0.6",
     "openapi-typescript": "7.13.0",
     "rimraf": "^6.1.4",
-    "rollup": "^4.70.0",
+    "rollup": "^5.0.4",
     "rollup-plugin-bundle-size": "^1.0.3",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
