@@ -10,7 +10,7 @@ npm run test         # Run all tests with vitest
 npm run lint         # ESLint check
 npm run lint:fix     # ESLint auto-fix
 npm run report       # Run tests with v8 coverage
-npm run release      # Bump version + update CHANGELOG (standard-version)
+npm run release      # Bump version + update CHANGELOG (commit-and-tag-version)
 npm run gen-openapi  # Regenerate TypeScript types from OpenAPI specs
 ```
 
@@ -78,4 +78,4 @@ eBay OpenAPI 3 specs live in `specs/*.json`. `redocly.yaml` maps each spec to a 
 
 ## Release Process
 
-`npm run release` uses `standard-version` which reads `.versionrc.json`. It bumps `package.json`, `package-lock.json`, updates `CHANGELOG.md`, and patches the version string in `README.md` via `scripts/update-readme-release.cjs`.
+`npm run release` uses `commit-and-tag-version` (maintained fork of the deprecated `standard-version`) which reads `.versionrc.json`. It bumps `package.json`, `package-lock.json`, updates `CHANGELOG.md`, and patches the version string in `README.md` via `scripts/update-readme-release.cjs`.

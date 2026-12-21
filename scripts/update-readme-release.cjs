@@ -7,7 +7,7 @@ module.exports.readVersion = function(contents) {
   if (!match) {
     throw new Error(
       'update-readme-release: could not find a "`vX.Y.Z` is the latest release." line in README.md. ' +
-      'standard-version cannot bump the README until that line is restored.'
+      'commit-and-tag-version cannot bump the README until that line is restored.'
     )
   }
   return match[1]

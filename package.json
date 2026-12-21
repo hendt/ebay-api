@@ -82,7 +82,7 @@
     "report": "vitest run --coverage",
     "report:summary": "vitest run --coverage --coverage.reporter=lcov --coverage.reporter=text-summary",
     "prerelease": "npm run lint && npm run typecheck && npm run test && npm run build",
-    "release": "standard-version",
+    "release": "commit-and-tag-version",
     "rc": "npm run release -- --prerelease RC && git push --follow-tags",
     "fetch-openapi": "node scripts/fetch-open-api.cjs",
     "gen-openapi": "npx openapi-typescript"
@@ -105,13 +105,13 @@
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.74.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "commit-and-tag-version": "^13.6.1",
     "eslint": "^10.16.0",
     "form-data": "^4.0.6",
     "openapi-typescript": "7.13.0",
     "rimraf": "^6.1.4",
     "rollup": "^4.70.0",
     "rollup-plugin-bundle-size": "^1.0.3",
-    "standard-version": "^9.5.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
@@ -123,6 +123,9 @@
     "serialize-javascript": "^7.0.5",
     "openapi-typescript": {
       "typescript": "$typescript"
+    },
+    "dotgitignore": {
+      "minimatch": "^3.1.5"
     }
   },
   "repository": {
