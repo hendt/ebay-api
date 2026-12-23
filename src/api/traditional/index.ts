@@ -201,8 +201,8 @@ export default class Traditional extends Api {
         ...api.headers(callName, useIaf ? accessToken : null),
         ...apiConfig.headers
       },
-      digitalSignatureHeaders: payload => {
-        return apiConfig.sign ? this.getDigitalSignatureHeaders({
+      digitalSignatureHeaders: async payload => {
+        return apiConfig.sign ? this.resolveDigitalSignatureHeaders({
           method: 'POST', // it's always post
           authority: host,
           path: api.path

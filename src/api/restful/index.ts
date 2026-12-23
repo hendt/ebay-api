@@ -185,7 +185,7 @@ export default abstract class Restful extends Api {
     apiConfig: Required<RestfulApiConfig> = this.apiConfig) {
     const authHeader = await this.auth.getHeaderAuthorization(apiConfig.useIaf);
 
-    const signatureHeaders = apiConfig.sign ? this.getDigitalSignatureHeaders({
+    const signatureHeaders = apiConfig.sign ? await this.resolveDigitalSignatureHeaders({
       method: apiRequest.method.toUpperCase(),
       authority: Restful.buildServerUrl('', apiConfig.subdomain, apiConfig.sandbox, apiConfig.tld),
       path: apiConfig.apiVersion + apiConfig.basePath + apiRequest.path

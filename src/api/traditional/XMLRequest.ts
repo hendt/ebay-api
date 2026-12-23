@@ -58,7 +58,7 @@ export type XMLReqConfig = TraditionalApiConfig & {
   endpoint: string
   xmlns: string
   eBayAuthToken?: string | null
-  digitalSignatureHeaders?: (payload: any) => Headers
+  digitalSignatureHeaders?: (payload: any) => Headers | Promise<Headers>
 };
 
 export const defaultApiConfig: Required<Omit<TraditionalApiConfig, 'hook'>> = {
@@ -185,7 +185,7 @@ export default class XMLRequest {
       const config = {
         headers: {
           ...this.getHeaders(),
-          ...this.config.digitalSignatureHeaders ? this.config.digitalSignatureHeaders(body) : {},
+          ...this.config.digitalSignatureHeaders ? await this.config.digitalSignatureHeaders(body) : {},
           ...(headers ? headers : {})
         }
       };

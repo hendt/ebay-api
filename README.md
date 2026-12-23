@@ -248,18 +248,11 @@ Or use [CORS Anywhere](https://github.com/Rob--W/cors-anywhere) (a NodeJS proxy 
 
 ## Cloudflare Workers
 
-The library runs in [Cloudflare Workers](https://developers.cloudflare.com/workers/).
-Enable the `nodejs_compat` compatibility flag in your `wrangler.toml` (or `wrangler.jsonc`):
+The library runs in [Cloudflare Workers](https://developers.cloudflare.com/workers/), including signed requests
+([Digital Signature](#digital-signature) uses Web Crypto). No compatibility flag is required.
 
-```toml
-compatibility_flags = ["nodejs_compat"]
-```
-
-The flag is needed because [Digital Signature](#digital-signature) uses `node:crypto`.
-Workers with a `compatibility_date` of `2026-08-04` or later have `nodejs_compat` enabled by default.
-
-`eBayApi.fromEnv()` reads `process.env`. With `nodejs_compat` and a `compatibility_date` of `2025-04-01` or later,
-Workers fill `process.env` from your variables and secrets. Otherwise pass the values from the `env` binding to
+`eBayApi.fromEnv()` reads `process.env`. With the `nodejs_compat` flag and a `compatibility_date` of `2025-04-01` or
+later, Workers fill `process.env` from your variables and secrets. Otherwise pass the values from the `env` binding to
 `new eBayApi({...})`.
 
 ## 🔧 eBayApi Config
@@ -454,6 +447,21 @@ eBay = new eBayApi({
 const summary = await eBay.sell.finances.sign.getSellerFundsSummary();
 // 3. Or the 'sign' parameter in traditional API
 const account = await eBay.trading.GetAccount(null, {sign: true});
+```
+
+Signed requests work in Node.js, browsers and Cloudflare Workers. The library signs with `node:crypto` when it is
+available (Node.js) and with Web Crypto otherwise. Keep the private key out of public browser apps.
+
+The low-level helpers come in two variants that produce the same values:
+
+```typescript
+// Sync, needs node:crypto (Node.js, or Cloudflare Workers with nodejs_compat)
+import {generateSignature, generateContentDigestValue} from 'ebay-api/lib/api/digitalSignature.js';
+// Async, Web Crypto (Node.js, browsers, Cloudflare Workers)
+import {generateSignatureAsync, generateContentDigestValueAsync} from 'ebay-api/lib/api/digitalSignatureAsync.js';
+
+const headers = eBay.sell.finances.getDigitalSignatureHeaders(components, payload); // sync
+const headersAsync = await eBay.sell.finances.getDigitalSignatureHeadersAsync(components, payload); // async
 ```
 
 ## RESTful API
