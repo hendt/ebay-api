@@ -1,11 +1,33 @@
-import {createHash, sign} from 'crypto';
+import type * as NodeCrypto from 'node:crypto';
 import {EBayError} from '../errors/index.js';
 import {Cipher, Headers} from '../types/index.js';
 
-const beginPrivateKey = '-----BEGIN PRIVATE KEY-----';
-const endPrivateKey = '-----END PRIVATE KEY-----';
+export const beginPrivateKey = '-----BEGIN PRIVATE KEY-----';
+export const endPrivateKey = '-----END PRIVATE KEY-----';
 
 // based on https://github.com/ebay/digital-signature-nodejs-sdk
+
+/**
+ * Loads node:crypto on first use instead of a static import, so this module also loads in runtimes
+ * without Node.js built-ins (browsers, Cloudflare Workers without nodejs_compat).
+ * Those runtimes can use the async variants in digitalSignatureAsync.ts.
+ */
+const getNodeCrypto = (): typeof NodeCrypto | undefined =>
+  (globalThis as any).process?.getBuiltinModule?.('node:crypto') as typeof NodeCrypto | undefined;
+
+/**
+ * Whether the sync helpers can run in this runtime (node:crypto is available).
+ */
+export const isNodeCryptoAvailable = (): boolean => !!getNodeCrypto();
+
+const loadNodeCrypto = (): typeof NodeCrypto => {
+  const nodeCrypto = getNodeCrypto();
+  if (!nodeCrypto) {
+    throw new EBayError('Synchronous digital signature requires node:crypto. ' +
+      'Use generateSignatureAsync/generateContentDigestValueAsync (Web Crypto) in this runtime.');
+  }
+  return nodeCrypto;
+};
 
 /**
  * Returns the current UNIX timestamp.
@@ -32,9 +54,9 @@ const getSignatureParamsValue = (payload: any) => getSignatureParams(payload).ma
  * @returns {string} contentDigest The 'Content-Digest' header value.
  */
 export const generateContentDigestValue = (payload: unknown, cipher: Cipher = 'sha256'): string => {
-  const payloadBuffer: Buffer = Buffer.from(typeof payload === 'string' ? payload : JSON.stringify(payload));
+  const data = typeof payload === 'string' ? payload : JSON.stringify(payload);
 
-  const hash = createHash(cipher).update(payloadBuffer).digest('base64');
+  const hash = loadNodeCrypto().createHash(cipher).update(data, 'utf8').digest('base64');
   const algo: string = cipher === 'sha512' ? 'sha-512' : 'sha-256';
   return `${algo}=:${hash}:`;
 };
@@ -104,6 +126,17 @@ export function generateBaseString(headers: Headers, signatureComponents: Signat
 export const generateSignatureInput = (payload: any, timestamp = getUnixTimestamp()): string => `sig1=(${getSignatureParamsValue(payload)});created=${timestamp}`;
 
 /**
+ * Wraps a bare base64 private key in PKCS#8 PEM markers.
+ *
+ * @param {string} privateKey The private key, with or without PEM markers.
+ * @returns {string} the PEM private key.
+ */
+export const toPemPrivateKey = (privateKey: string): string => {
+  const key = privateKey.trim();
+  return key.startsWith(beginPrivateKey) ? key : beginPrivateKey + '\n' + key + '\n' + endPrivateKey;
+};
+
+/**
  * Generates the 'Signature' header.
  *
  * @param {any} headers The HTTP headers.
@@ -122,15 +155,10 @@ export function generateSignature(
 ): string {
   const baseString = generateBaseString(headers, signatureComponents, payload, timestamp);
 
-  privateKey = privateKey.trim();
-  if (!privateKey.startsWith(beginPrivateKey)) {
-    privateKey = beginPrivateKey + '\n' + privateKey + '\n' + endPrivateKey;
-  }
-
-  const signatureBuffer = sign(
+  const signatureBuffer = loadNodeCrypto().sign(
     undefined, // If algorithm is undefined, then it is dependent upon the private key type.
-    Buffer.from(baseString),
-    privateKey
+    new TextEncoder().encode(baseString),
+    toPemPrivateKey(privateKey)
   );
 
   const signature = signatureBuffer.toString('base64');

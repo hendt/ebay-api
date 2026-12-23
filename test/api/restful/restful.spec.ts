@@ -157,7 +157,7 @@ describe('Restful API', () => {
     const del = vi.fn().mockReturnValue({data: {}});
     const api = new TestApi(config, {...req, delete: del}).api({sign: true});
     api.auth.OAuth2.setCredentials(cred);
-    const getDigitalSignatureHeaders = vi.fn().mockReturnValue({});
+    const getDigitalSignatureHeaders = vi.fn().mockReturnValue({'x-test-sig': '1'});
     // @ts-ignore
     api.getDigitalSignatureHeaders = getDigitalSignatureHeaders;
 
@@ -167,6 +167,28 @@ describe('Restful API', () => {
     // second argument is the payload the signature is computed over
     expect(getDigitalSignatureHeaders.mock.calls[0][1]).toEqual(body);
     expect(del.mock.calls[0][1].data).toEqual(body);
+    // an overridden getDigitalSignatureHeaders is still used for signed requests
+    expect(del.mock.calls[0][1].headers['x-test-sig']).toBe('1');
+  });
+
+  it('signs with Web Crypto when node:crypto is not available', async () => {
+    const privateKey = '-----BEGIN PRIVATE KEY-----\nMC4CAQAwBQYDK2VwBCIEIJ+DYvh6SEqVTm50DFtMDoQikTmiCqirVv9mWG9qfSnF\n-----END PRIVATE KEY-----';
+    const post = vi.fn().mockReturnValue({data: {}});
+    const api = new TestApi({...config, signature: {jwe: 'jwe', privateKey}}, {...req, post}).api({sign: true});
+    api.auth.OAuth2.setCredentials(cred);
+    const getBuiltinModule = vi.spyOn(process, 'getBuiltinModule').mockReturnValue(undefined as any);
+    const asyncHeaders = vi.spyOn(api, 'getDigitalSignatureHeadersAsync');
+    try {
+      await api.updateThings();
+    } finally {
+      getBuiltinModule.mockRestore();
+    }
+
+    expect(asyncHeaders).toHaveBeenCalledOnce();
+    const sent = post.mock.calls[0][2].headers;
+    expect(sent['x-ebay-signature-key']).toBe('jwe');
+    expect(sent['signature-input']).toMatch(/^sig1=\(/);
+    expect(sent.signature).toMatch(/^sig1=:.+:$/);
   });
 
   it('keeps non-header request config alongside the merged headers', async () => {
