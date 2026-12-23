@@ -1,4 +1,5 @@
-import {createHash, sign} from 'crypto';
+import {createHash, sign} from 'node:crypto';
+import {Buffer} from 'node:buffer';
 import {EBayError} from '../errors/index.js';
 import {Cipher, Headers} from '../types/index.js';
 

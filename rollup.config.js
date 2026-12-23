@@ -9,7 +9,8 @@ const pkg = require('./package.json');
 
 const plugins = [
   virtual({
-    crypto: `export function createHash() { throw Error('crypto.createHash is not supported in browser.'); }; export function sign() { throw Error('crypto.sign is not supported in browser.'); };`,
+    'node:crypto': `export function createHash() { throw Error('crypto.createHash is not supported in browser.'); }; export function sign() { throw Error('crypto.sign is not supported in browser.'); };`,
+    'node:buffer': `export const Buffer = { from() { throw Error('Buffer is not supported in browser.'); } };`,
   }),
   bundleSize(),
   resolve({

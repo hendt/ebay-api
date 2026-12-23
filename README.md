@@ -246,6 +246,22 @@ Or use [CORS Anywhere](https://github.com/Rob--W/cors-anywhere) (a NodeJS proxy 
 </script>
 ```
 
+## Cloudflare Workers
+
+The library runs in [Cloudflare Workers](https://developers.cloudflare.com/workers/).
+Enable the `nodejs_compat` compatibility flag in your `wrangler.toml` (or `wrangler.jsonc`):
+
+```toml
+compatibility_flags = ["nodejs_compat"]
+```
+
+The flag is needed because [Digital Signature](#digital-signature) uses `node:crypto`.
+Workers with a `compatibility_date` of `2026-08-04` or later have `nodejs_compat` enabled by default.
+
+`eBayApi.fromEnv()` reads `process.env`. With `nodejs_compat` and a `compatibility_date` of `2025-04-01` or later,
+Workers fill `process.env` from your variables and secrets. Otherwise pass the values from the `env` binding to
+`new eBayApi({...})`.
+
 ## 🔧 eBayApi Config
 
 The first (required) parameter in eBayApi instance takes an object with following properties:
